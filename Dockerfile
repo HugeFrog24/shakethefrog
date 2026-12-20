@@ -1,5 +1,5 @@
 # Build stage
-FROM --platform=$BUILDPLATFORM node:26-slim AS builder
+FROM node:26-slim AS builder
 WORKDIR /app
 
 # Install pnpm
