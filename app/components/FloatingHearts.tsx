@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { HeartIcon } from '@heroicons/react/24/solid';
 import { shakeConfig } from '../config/shake';
 
@@ -19,6 +19,7 @@ interface FloatingHeartsProps {
 
 export function FloatingHearts({ intensity }: FloatingHeartsProps) {
   const [hearts, setHearts] = useState<Heart[]>([]);
+  const nextHeartId = useRef(0);
 
   // Cleanup interval to remove old hearts
   useEffect(() => {
@@ -46,8 +47,8 @@ export function FloatingHearts({ intensity }: FloatingHeartsProps) {
     for (let wave = 0; wave < shakeConfig.hearts.waves; wave++) {
       const timer = setTimeout(() => {
         const now = Date.now();
-        const newHearts = Array.from({ length: heartsPerWave }, (_, i) => ({
-          id: now + i,
+        const newHearts = Array.from({ length: heartsPerWave }, () => ({
+          id: ++nextHeartId.current,
           angle: Math.random() * 360,
           speed: shakeConfig.hearts.minSpeed + 
                 Math.random() * (shakeConfig.hearts.maxSpeed - shakeConfig.hearts.minSpeed),
@@ -63,8 +64,9 @@ export function FloatingHearts({ intensity }: FloatingHeartsProps) {
         setHearts(prev => [...prev, ...newHearts]);
 
         // Remove this wave's hearts after animation
+        const waveIds = new Set(newHearts.map(heart => heart.id));
         const cleanupTimer = setTimeout(() => {
-          setHearts(prev => prev.filter(heart => heart.createdAt !== now));
+          setHearts(prev => prev.filter(heart => !waveIds.has(heart.id)));
         }, shakeConfig.animations.heartFloat);
 
         timers.push(cleanupTimer);
