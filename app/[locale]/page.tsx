@@ -179,7 +179,6 @@ export default function Home() {
           className="relative z-10"
           aria-label={t('shakeCharacter', { item: getLocalizedSkinName(currentSkin) })}
         >
-          <FloatingHearts intensity={shakeIntensity} />
           <SpeechBubble
             isShaken={isShaken}
             triggerCount={shakeCount}
